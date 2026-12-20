@@ -5,31 +5,47 @@
 //
 
 // Card variables
-let suits = ['Hearts', 'Clubs', 'Diamonds', 'Spades'];
-let values = ['Ace', 'King', 'Queen', 'Jack', 'Ten', 'Nine', 'Eight', 'Seven', 'Six', 'Five', 'Four', 'Three', 'Two'];
+const suits = ['Hearts', 'Clubs', 'Diamonds', 'Spades'];
+const values = [
+  'Ace', 'King', 'Queen', 'Jack', 'Ten',
+  'Nine', 'Eight', 'Seven', 'Six', 'Five',
+  'Four', 'Three', 'Two'
+];
 
 // DOM variables
-let textArea = document.getElementById('text-area'),
-    newGameButton = document.getElementById('new-game-button'),
-    hitButton = document.getElementById('hit-button'),
-    stayButton = document.getElementById('stay-button');
+let textArea, newGameButton, hitButton, stayButton;
 
-//Game variables
-let gameStarted = false,
-    gameOver = false,
-    playerWon = false,
-    isItATie = false,
-    dealerCards = [],
-    playerCards = [],
-    dealerScore = 0,
-    playerScore = 0,
-    deck = [];
+// Game variables
+let gameStarted = false;
+let gameOver = false;
+let playerWon = false;
+let isItATie = false;
+let dealerCards = [];
+let playerCards = [];
+let dealerScore = 0;
+let playerScore = 0;
+let deck = [];
 
-hitButton.style.display = 'none';
-stayButton.style.display = 'none';
-showStatus();
+function init() {
+  textArea = document.getElementById('text-area');
+  newGameButton = document.getElementById('new-game-button');
+  hitButton = document.getElementById('hit-button');
+  stayButton = document.getElementById('stay-button');
 
-newGameButton.addEventListener('click', function() {
+  hitButton.style.display = 'none';
+  stayButton.style.display = 'none';
+
+  showStatus();
+}
+
+init();
+
+// Event listeners for game buttons
+newGameButton.addEventListener('click', newGameHandler);
+hitButton.addEventListener('click', hitHandler);
+stayButton.addEventListener('click', stayHandler);
+
+function newGameHandler() {
   gameStarted = true;
   gameOver = false;
   playerWon = false;
@@ -37,57 +53,66 @@ newGameButton.addEventListener('click', function() {
 
   deck = createDeck();
   shuffleDeck(deck);
-  dealerCards = [ getNextCard(), getNextCard() ];
-  playerCards = [ getNextCard(), getNextCard() ];
+  dealerCards = [getNextCard(), getNextCard()];
+  playerCards = [getNextCard(), getNextCard()];
 
   newGameButton.style.display = 'none';
   hitButton.style.display = 'inline';
   stayButton.style.display = 'inline';
-  showStatus();
-});
 
-hitButton.addEventListener('click', function() {
+  showStatus();
+}
+
+function hitHandler() {
   playerCards.push(getNextCard());
   checkForEndOfGame();
   showStatus();
-});
+}
 
-stayButton.addEventListener('click', function() {
+function stayHandler() {
   gameOver = true;
   checkForEndOfGame();
   showStatus();
-});
+}
 
+// Deck functions
 function createDeck() {
-  let deck = [];
+  let deckArray = [];
+
   for (let suitIdx = 0; suitIdx < suits.length; suitIdx++) {
     for (let valuesIdx = 0; valuesIdx < values.length; valuesIdx++) {
       let card = {
         suit: suits[suitIdx],
         value: values[valuesIdx]
       };
-      deck.push(card);
+
+      deckArray.push(card);
     }
   }
 
-  return deck;
+  return deckArray;
 }
 
-function shuffleDeck(deck) {
-   for (let i = 0; i < deck.length; i++) {
-    let swapIdx = Math.trunc(Math.random() * deck.length);
-    let temp = deck[swapIdx];
-    deck[swapIdx] = deck[i];
-    deck[i] = temp;
-   }
+function shuffleDeck(deckArray) {
+  for (let i = 0; i < deckArray.length; i++) {
+    let swapIdx = Math.trunc(Math.random() * deckArray.length);
+    let temp = deckArray[swapIdx];
+    deckArray[swapIdx] = deckArray[i];
+    deckArray[i] = temp;
+  }
 }
 
+function getNextCard() {
+  return deck.shift();
+}
+
+// Card string and value functions
 function getCardString(card) {
   return card.value + ' of ' + card.suit;
 }
 
 function getCardNumericValue(card) {
-  switch(card.value) {
+  switch (card.value) {
     case 'Ace':
       return 1;
     case 'Two':
@@ -114,9 +139,10 @@ function getCardNumericValue(card) {
 function getImageUrl(card) {
   let value = card.value.toLowerCase();
   let suit = card.suit;
-  
+
   // Map suit to the filename suffix (h=hearts, c=clubs, d=diamonds, s=spades)
   let suitCode = '';
+
   if (suit === 'Hearts') {
     suitCode = 'h';
   } else if (suit === 'Diamonds') {
@@ -126,9 +152,10 @@ function getImageUrl(card) {
   } else if (suit === 'Spades') {
     suitCode = 's';
   }
-  
+
   // Map value to the filename prefix
   let valueCode = '';
+
   if (value === 'ace') {
     valueCode = 'a';
   } else if (value === 'jack') {
@@ -140,16 +167,17 @@ function getImageUrl(card) {
   } else {
     valueCode = getCardNumericValue(card).toString();
   }
-  
+
   return 'cards/' + valueCode + '-' + suitCode + '.png';
 }
 
 function getCardVisual(card, hide = false) {
   let imageUrl = getImageUrl(card);
-  
-  let suitColor = (card.suit === 'Hearts' || card.suit === 'Diamonds') ? '#d40000' : '#1a1a1a';
+  let suitColor = (card.suit === 'Hearts' || card.suit === 'Diamonds')
+    ? '#d40000'
+    : '#1a1a1a';
   let displayValue = '';
-  
+
   // Get the first letter or value for display
   if (card.value === 'Ace') {
     displayValue = 'A';
@@ -158,12 +186,16 @@ function getCardVisual(card, hide = false) {
   } else {
     displayValue = card.value;
   }
-  
+
+  let visualHTML;
+
   if (hide) {
-    return '<div class="hidden-card"></div>';
+    visualHTML = '<div class="hidden-card"></div>';
+  } else {
+    visualHTML = '<img src="' + imageUrl + '" style="display:inline-block;width:auto;">';
   }
-  
-  return '<img src="' + imageUrl + '" style="display:inline-block;width:auto;">';
+
+  return visualHTML;
 }
 
 function getScore(cards) {
@@ -173,6 +205,7 @@ function getScore(cards) {
   for (let i = 0; i < cards.length; i++) {
     let card = cards[i];
     score += getCardNumericValue(card);
+
     if (card.value === 'Ace') {
       hasAce = true;
     }
@@ -194,8 +227,8 @@ function checkForEndOfGame() {
   updateScores();
 
   if (gameOver) {
-    // let dealer take cards
-    while(dealerScore < playerScore && playerScore <= 21 && dealerScore <= 21) {
+    // Let dealer take cards until bust or beats player
+    while (dealerScore < playerScore && playerScore <= 21 && dealerScore <= 21) {
       dealerCards.push(getNextCard());
       updateScores();
     }
@@ -204,20 +237,16 @@ function checkForEndOfGame() {
   if (playerScore > 21) {
     playerWon = false;
     gameOver = true;
-  }
-  else if (dealerScore > 21) {
+  } else if (dealerScore > 21) {
     playerWon = true;
     gameOver = true;
-  }
-  else if (gameOver) {
+  } else if (gameOver) {
     if (playerScore > dealerScore) {
       playerWon = true;
-    }
-    else if (playerScore == dealerScore) {
+    } else if (playerScore === dealerScore) {
       playerWon = false;
       isItATie = true;
-    }
-    else {
+    } else {
       playerWon = false;
     }
   }
@@ -225,13 +254,14 @@ function checkForEndOfGame() {
 
 function showStatus() {
   if (!gameStarted) {
-    textArea.innerText = "Welcome to Blackjack!";
+    textArea.innerText = 'Welcome to Blackjack!';
     return;
   }
 
-  let dealerCardString = '';  
+  let dealerCardString = '';
+
   for (let i = 0; i < dealerCards.length; i++) {
-    // Hide the first card of dealer during play (the hole card), but show all if game over or new round
+    // Hide the first card of dealer during play (the hole card), but show all if game over
     if (i === 0 && !gameOver) {
       dealerCardString += getCardVisual(dealerCards[i], true) + ' ';
     } else {
@@ -240,6 +270,7 @@ function showStatus() {
   }
 
   let playerCardString = '';
+
   for (let i = 0; i < playerCards.length; i++) {
     playerCardString += getCardVisual(playerCards[i]) + ' ';
   }
@@ -255,23 +286,17 @@ function showStatus() {
     // Display the final results and buttons
     if (playerWon) {
       textArea.innerHTML += '<div style="font-size:1.5rem;text-align:center;">YOU WIN!</div>';
-    }
-    else if (isItATie) {
+    } else if (isItATie) {
       textArea.innerHTML += '<div style="font-size:1.5rem;text-align:center;">It\'s a TIE</div>';
-    }
-    else {
+    } else {
       textArea.innerHTML += '<div style="font-size:1.5rem;text-align:center;">DEALER WINS</div>';
     }
-    
-    // Add player score display
-    textArea.innerHTML += `<div style="font-size:1rem;text-align:center;">Player Score: ${playerScore}</div>`;
-    
+
     newGameButton.style.display = 'inline';
     hitButton.style.display = 'none';
     stayButton.style.display = 'none';
   }
 }
 
-function getNextCard() {
-  return deck.shift();
-}
+// Start the game
+init();
