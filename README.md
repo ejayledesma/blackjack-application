@@ -2,6 +2,10 @@
 
 This is a web-based Blackjack game application built with vanilla JavaScript and HTML/CSS.
 
+## AI-Enhanced Development
+
+*Note: This application was enhanced and extended using AI assistance from **OpenCode** (powered by Qwen 3.5:9b) to implement features including horizontal card layout, hole card hiding mechanics, code refactoring, CSS styling, and formatting improvements.*
+
 ## Features
 
 - **PNG Card Images**: Uses actual PNG images for cards (stored in `cards/` directory) instead of CSS-rendered card visuals
