@@ -254,17 +254,17 @@ function showStatus() {
   if (gameOver) {
     // Display the final results and buttons
     if (playerWon) {
-      textArea.innerText += '\n\nYOU WIN!';
+      textArea.innerHTML += '<div style="font-size:1.5rem;text-align:center;">YOU WIN!</div>';
     }
     else if (isItATie) {
-      textArea.innerText += '\n\nIt\'s a TIE';
+      textArea.innerHTML += '<div style="font-size:1.5rem;text-align:center;">It\'s a TIE</div>';
     }
     else {
-      textArea.innerText += '\n\nDEALER WINS';
+      textArea.innerHTML += '<div style="font-size:1.5rem;text-align:center;">DEALER WINS</div>';
     }
     
     // Add player score display
-    textArea.innerHTML += `\n<div style="font-size:1rem;text-align:center;">Player Score: ${playerScore}</div>`;
+    textArea.innerHTML += `<div style="font-size:1rem;text-align:center;">Player Score: ${playerScore}</div>`;
     
     newGameButton.style.display = 'inline';
     hitButton.style.display = 'none';
