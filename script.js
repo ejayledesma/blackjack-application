@@ -111,6 +111,61 @@ function getCardNumericValue(card) {
   }
 }
 
+function getImageUrl(card) {
+  let value = card.value.toLowerCase();
+  let suit = card.suit;
+  
+  // Map suit to the filename suffix (h=hearts, c=clubs, d=diamonds, s=spades)
+  let suitCode = '';
+  if (suit === 'Hearts') {
+    suitCode = 'h';
+  } else if (suit === 'Diamonds') {
+    suitCode = 'd';
+  } else if (suit === 'Clubs') {
+    suitCode = 'c';
+  } else if (suit === 'Spades') {
+    suitCode = 's';
+  }
+  
+  // Map value to the filename prefix
+  let valueCode = '';
+  if (value === 'ace') {
+    valueCode = 'a';
+  } else if (value === 'jack') {
+    valueCode = 'j';
+  } else if (value === 'queen') {
+    valueCode = 'q';
+  } else if (value === 'king') {
+    valueCode = 'k';
+  } else {
+    valueCode = getCardNumericValue(card).toString();
+  }
+  
+  return 'cards/' + valueCode + '-' + suitCode + '.png';
+}
+
+function getCardVisual(card, hide = false) {
+  let imageUrl = getImageUrl(card);
+  
+  let suitColor = (card.suit === 'Hearts' || card.suit === 'Diamonds') ? '#d40000' : '#1a1a1a';
+  let displayValue = '';
+  
+  // Get the first letter or value for display
+  if (card.value === 'Ace') {
+    displayValue = 'A';
+  } else if (['King', 'Queen', 'Jack'].includes(card.value)) {
+    displayValue = card.value.substring(0, 1);
+  } else {
+    displayValue = card.value;
+  }
+  
+  if (hide) {
+    return '<div class="hidden-card"></div>';
+  }
+  
+  return '<img src="' + imageUrl + '" style="display:inline-block;width:auto;">';
+}
+
 function getScore(cards) {
   let score = 0;
   let hasAce = false;
@@ -174,60 +229,43 @@ function showStatus() {
     return;
   }
 
-  let dealerCardString = '';
+  let dealerCardString = '';  
   for (let i = 0; i < dealerCards.length; i++) {
-    // Hide the first card of dealer during play (the hole card)
+    // Hide the first card of dealer during play (the hole card), but show all if game over or new round
     if (i === 0 && !gameOver) {
-      dealerCardString += '<p>Hidden Card</p>\n';
+      dealerCardString += getCardVisual(dealerCards[i], true) + ' ';
     } else {
-      let suitColor = (dealerCards[i].suit === 'Hearts' || dealerCards[i].suit === 'Diamonds') ? '#d40000' : '#1a1a1a';
-      let cardValue = dealerCards[i].value.substring(0, 1);
-      if (dealerCards[i].value !== 'Ace' && dealerCards[i].value !== 'Ten' && 
-          dealerCards[i].value !== 'King' && dealerCards[i].value !== 'Queen' && 
-          dealerCards[i].value !== 'Jack') {
-        cardValue = dealerCards[i].value;
-      } else {
-        cardValue = dealerCards[i].value.substring(0, 1);
-      }
-      let fullCardName = dealerCards[i].value + ' of ' + dealerCards[i].suit.split(' ')[0];
-      dealerCardString += '<p><div class="card-visual ' + ((dealerCards[i].suit === 'Hearts' || dealerCards[i].suit === 'Diamonds') ? 'red' : 'black') + '" style="background:linear-gradient(135deg,#fff 0%,#f0f0f0 100%);border-radius:8px;padding:8px;min-width:60px;display:inline-block;margin:5px;border:2px solid ' + suitColor + ';text-align:center;"><div style="color:' + suitColor + ';font-weight:bold;font-size:1.2rem;" class="card-corner">' + cardValue + '</div><div style="color:' + suitColor + ';font-size:0.85rem;font-weight:normal;" class="card-suit">' + fullCardName + '</div></div></p>\n';
+      dealerCardString += getCardVisual(dealerCards[i]) + ' ';
     }
   }
 
   let playerCardString = '';
   for (let i = 0; i < playerCards.length; i++) {
-    let suitColor = (playerCards[i].suit === 'Hearts' || playerCards[i].suit === 'Diamonds') ? '#d40000' : '#1a1a1a';
-    let cardValue = playerCards[i].value.substring(0, 1);
-    if (playerCards[i].value !== 'Ace' && playerCards[i].value !== 'Ten' && 
-        playerCards[i].value !== 'King' && playerCards[i].value !== 'Queen' && 
-        playerCards[i].value !== 'Jack') {
-      cardValue = playerCards[i].value;
-    } else {
-      cardValue = playerCards[i].value.substring(0, 1);
-    }
-    let fullCardName = playerCards[i].value + ' of ' + playerCards[i].suit.split(' ')[0];
-    playerCardString += '<p><div class="card-visual ' + ((playerCards[i].suit === 'Hearts' || playerCards[i].suit === 'Diamonds') ? 'red' : 'black') + '" style="background:linear-gradient(135deg,#fff 0%,#f0f0f0 100%);border-radius:8px;padding:8px;min-width:60px;display:inline-block;margin:5px;border:2px solid ' + suitColor + ';text-align:center;"><div style="color:' + suitColor + ';font-weight:bold;font-size:1.2rem;" class="card-corner">' + cardValue + '</div><div style="color:' + suitColor + ';font-size:0.85rem;font-weight:normal;" class="card-suit">' + fullCardName + '</div></div></p>\n';
+    playerCardString += getCardVisual(playerCards[i]) + ' ';
   }
 
   updateScores();
+  textArea.innerHTML = `<div style="display:flex;flex-wrap:wrap;text-align:center">Dealer has:</div>
+            ${dealerCardString}
 
-  textArea.innerHTML = '<p style="font-size:1rem;">Dealer has:</p>\n' +
-            dealerCardString +
-            '<p style="font-size:1rem;">Score: ' + dealerScore + '</p>\n\n' +
-            '<p style="font-size:1rem;">Player has:</p>\n' +
-            playerCardString +
-            '<p style="font-size:1rem;">Score: ' + playerScore + '</p>\n\n';
+            <div style="display:flex;flex-wrap:wrap;margin-top:8px;text-align:center">Player has:</div>
+            ${playerCardString}`;
 
   if (gameOver) {
+    // Display the final results and buttons
     if (playerWon) {
-      textArea.innerText += 'YOU WIN!';
+      textArea.innerText += '\n\nYOU WIN!';
     }
     else if (isItATie) {
-      textArea.innerText += 'It\'s a TIE';
+      textArea.innerText += '\n\nIt\'s a TIE';
     }
     else {
-      textArea.innerText += 'DEALER WINS';
+      textArea.innerText += '\n\nDEALER WINS';
     }
+    
+    // Add player score display
+    textArea.innerHTML += `\n<div style="font-size:1rem;text-align:center;">Player Score: ${playerScore}</div>`;
+    
     newGameButton.style.display = 'inline';
     hitButton.style.display = 'none';
     stayButton.style.display = 'none';
