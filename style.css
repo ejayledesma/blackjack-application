@@ -257,3 +257,47 @@ button:disabled {
   color: #1e90ff;
   text-shadow: 0 0 10px rgba(30, 144, 255, 0.5);
 }
+
+/* Card visualization styles */
+.card-visual {
+  background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+  border-radius: 8px;
+  padding: 8px;
+  min-width: 60px;
+  display: inline-block;
+  margin: 5px;
+  text-align: center;
+}
+
+.card-visual.red {
+  border-color: #d40000;
+  color: #d40000;
+}
+
+.card-visual.black {
+  border-color: #1a1a1a;
+  color: #1a1a1a;
+}
+
+.card-corner {
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.card-suit {
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+.hidden-card {
+  background: linear-gradient(135deg, #1a472a 0%, #2d5f3d 100%);
+  border: 2px solid #ffffff;
+  border-radius: 8px;
+  padding: 8px;
+  min-width: 60px;
+  display: inline-block;
+}
+
+.card-visual {
+  margin-bottom: 10px !important;
+}

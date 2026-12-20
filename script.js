@@ -176,22 +176,47 @@ function showStatus() {
 
   let dealerCardString = '';
   for (let i = 0; i < dealerCards.length; i++) {
-    dealerCardString += getCardString(dealerCards[i]) + '\n';
+    // Hide the first card of dealer during play (the hole card)
+    if (i === 0 && !gameOver) {
+      dealerCardString += '<p>Hidden Card</p>\n';
+    } else {
+      let suitColor = (dealerCards[i].suit === 'Hearts' || dealerCards[i].suit === 'Diamonds') ? '#d40000' : '#1a1a1a';
+      let cardValue = dealerCards[i].value.substring(0, 1);
+      if (dealerCards[i].value !== 'Ace' && dealerCards[i].value !== 'Ten' && 
+          dealerCards[i].value !== 'King' && dealerCards[i].value !== 'Queen' && 
+          dealerCards[i].value !== 'Jack') {
+        cardValue = dealerCards[i].value;
+      } else {
+        cardValue = dealerCards[i].value.substring(0, 1);
+      }
+      let fullCardName = dealerCards[i].value + ' of ' + dealerCards[i].suit.split(' ')[0];
+      dealerCardString += '<p><div class="card-visual ' + ((dealerCards[i].suit === 'Hearts' || dealerCards[i].suit === 'Diamonds') ? 'red' : 'black') + '" style="background:linear-gradient(135deg,#fff 0%,#f0f0f0 100%);border-radius:8px;padding:8px;min-width:60px;display:inline-block;margin:5px;border:2px solid ' + suitColor + ';text-align:center;"><div style="color:' + suitColor + ';font-weight:bold;font-size:1.2rem;" class="card-corner">' + cardValue + '</div><div style="color:' + suitColor + ';font-size:0.85rem;font-weight:normal;" class="card-suit">' + fullCardName + '</div></div></p>\n';
+    }
   }
 
   let playerCardString = '';
   for (let i = 0; i < playerCards.length; i++) {
-    playerCardString += getCardString(playerCards[i]) + '\n';
+    let suitColor = (playerCards[i].suit === 'Hearts' || playerCards[i].suit === 'Diamonds') ? '#d40000' : '#1a1a1a';
+    let cardValue = playerCards[i].value.substring(0, 1);
+    if (playerCards[i].value !== 'Ace' && playerCards[i].value !== 'Ten' && 
+        playerCards[i].value !== 'King' && playerCards[i].value !== 'Queen' && 
+        playerCards[i].value !== 'Jack') {
+      cardValue = playerCards[i].value;
+    } else {
+      cardValue = playerCards[i].value.substring(0, 1);
+    }
+    let fullCardName = playerCards[i].value + ' of ' + playerCards[i].suit.split(' ')[0];
+    playerCardString += '<p><div class="card-visual ' + ((playerCards[i].suit === 'Hearts' || playerCards[i].suit === 'Diamonds') ? 'red' : 'black') + '" style="background:linear-gradient(135deg,#fff 0%,#f0f0f0 100%);border-radius:8px;padding:8px;min-width:60px;display:inline-block;margin:5px;border:2px solid ' + suitColor + ';text-align:center;"><div style="color:' + suitColor + ';font-weight:bold;font-size:1.2rem;" class="card-corner">' + cardValue + '</div><div style="color:' + suitColor + ';font-size:0.85rem;font-weight:normal;" class="card-suit">' + fullCardName + '</div></div></p>\n';
   }
 
   updateScores();
 
-  textArea.innerText = 'Dealer has:\n' +
+  textArea.innerHTML = '<p style="font-size:1rem;">Dealer has:</p>\n' +
             dealerCardString +
-            '(score ' + dealerScore + ')\n\n' +
-            'Player has:\n' +
+            '<p style="font-size:1rem;">Score: ' + dealerScore + '</p>\n\n' +
+            '<p style="font-size:1rem;">Player has:</p>\n' +
             playerCardString +
-            '(score: ' + playerScore + ')\n\n';
+            '<p style="font-size:1rem;">Score: ' + playerScore + '</p>\n\n';
 
   if (gameOver) {
     if (playerWon) {
