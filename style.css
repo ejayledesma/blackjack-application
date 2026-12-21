@@ -108,13 +108,13 @@ button:disabled {
   border: 2px solid #ffffff;
   border-radius: 8px;
   padding: 8px;
-  min-width: 92px;
-  height: 131px;
+  min-width: 182px;
+  height: 260px;
   display: inline-block;
 }
 
 /* Card images */
 img {
-  max-width: 90px;
-  max-height: 135px;
+  max-width: 180px;
+  max-height: 270px;
 }
